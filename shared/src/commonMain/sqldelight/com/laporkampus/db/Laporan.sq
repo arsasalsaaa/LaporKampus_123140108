@@ -1,0 +1,25 @@
+-- Membuat tabel 'Laporan' di database SQLite lokal jika tabel belum tersedia
+CREATE TABLE IF NOT EXISTS Laporan (
+    id INTEGER NOT NULL PRIMARY KEY, -- Menyimpan ID unik laporan sebagai kunci utama (INTEGER di SQLite otomatis menjadi Long di Kotlin)
+    judul TEXT NOT NULL, -- Menyimpan judul laporan fasilitas kampus (tidak boleh kosong/NULL)
+    lokasi TEXT NOT NULL, -- Menyimpan lokasi kerusakan/kejadian laporan (tidak boleh kosong/NULL)
+    fotoUrl TEXT, -- Menyimpan alamat/path foto bukti laporan (boleh bernilai NULL jika tanpa foto)
+    status TEXT NOT NULL DEFAULT 'BARU' -- Menyimpan status laporan dalam bentuk teks dengan nilai bawaan 'BARU'
+);
+
+-- Query 'semua': mengambil seluruh data dari tabel Laporan diurutkan dari ID terbesar (terbaru)
+semua:
+SELECT * FROM Laporan ORDER BY id DESC;
+
+-- Query 'byId': mengambil satu baris data laporan berdasarkan parameter :id yang dikirim dari Kotlin
+byId:
+SELECT * FROM Laporan WHERE id = :id;
+
+-- Query 'simpan': menyimpan baris laporan baru atau memperbarui baris lama jika ID sudah ada (upsert)
+simpan:
+INSERT OR REPLACE INTO Laporan(id, judul, lokasi, fotoUrl, status)
+VALUES (:id, :judul, :lokasi, :fotoUrl, :status);
+
+-- Query 'hapusSemua': menghapus seluruh isi tabel Laporan saat menyegarkan cache dari server
+hapusSemua:
+DELETE FROM Laporan;
