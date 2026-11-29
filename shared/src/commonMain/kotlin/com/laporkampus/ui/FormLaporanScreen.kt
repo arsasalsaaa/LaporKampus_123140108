@@ -1,4 +1,4 @@
-package com.laporkampus.ui
+package com.laporkampus.ui // Deklarasi package untuk komponen UI
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -6,86 +6,55 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.compose.material3.TextButton
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.sp
-import androidx.compose.runtime.LaunchedEffect // Import LaunchedEffect
 
+// Composable Layar Form Laporan yang terhubung dengan FormLaporanViewModel
 @Composable
 fun FormLaporanScreen(
-    vm: FormLaporanViewModel = viewModel { FormLaporanViewModel() },
-    selesai: () -> Unit = {} // Parameter lambda callback saat proses selesai
+    vm: FormLaporanViewModel,
+    selesai: () -> Unit = {}
 ) {
-    val state by vm.uiState.collectAsState()
+    val state by vm.uiState.collectAsState() // Mengamati perubahan UI State dari ViewModel
 
-    // LaunchedEffect memantau perubahan state.pesan
+    // Side-effect: Layar hanya menutup/kembali jika pesan bernilai "Laporan terkirim"
     LaunchedEffect(state.pesan) {
-        if (state.pesan != null) {
-            selesai() // Otomatis memanggil kembali/popBackStack saat pesan sukses muncul
+        if (state.pesan == "Laporan terkirim") {
+            selesai() // Mengeksekusi navigasi kembali ke layar sebelumnya
         }
     }
 
-    Column(
-        modifier = Modifier.padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+    Column( // Layout utama kolom vertikal
+        modifier = Modifier.padding(16.dp), // Memberikan padding 16dp di sekeliling kolom
+        verticalArrangement = Arrangement.spacedBy(12.dp) // Memberikan jarak 12dp antar elemen
     ) {
-        TextButton(onClick = selesai) {
-            Text("← Kembali")
-        }
-
-        Text("Tambah Laporan Baru", fontSize = 22.sp, fontWeight = FontWeight.Bold)
-
+        // Kolom input teks untuk Judul Laporan
         KolomTeks("Judul Laporan", state.judul, vm::ubahJudul)
+        
+        // Menampilkan pesan galat merah jika judul diisi tapi kurang dari 3 karakter
         if (state.judul.isNotEmpty() && state.judul.trim().length < 3) {
             Text("Judul minimal 3 karakter", color = Color.Red)
         }
+
+        // Kolom input teks untuk Lokasi Laporan
         KolomTeks("Lokasi", state.lokasi, vm::ubahLokasi)
 
+        // Tombol Kirim Laporan
         Button(
-            onClick = { vm.kirimLaporan() },
-            enabled = state.bisaKirim
+            onClick = { vm.kirimLaporan() }, // Memanggil fungsi kirimLaporan pada ViewModel
+            enabled = state.bisaKirim        // Tombol aktif mengikuti status validasi bisaKirim
         ) {
+            // Teks tombol berubah menjadi "Mengirim..." saat sedang proses kirim
             Text(if (state.sedangMengirim) "Mengirim..." else "Kirim Laporan")
+        }
+
+        // Tampilkan pesan error di bawah tombol jika terjadi kesalahan (misal mode pesawat/offline)
+        if (state.pesan != null && state.pesan != "Laporan terkirim") {
+            Text(state.pesan!!, color = Color.Red)
         }
     }
 }
-
-//@Composable
-//fun FormLaporanScreen(
-//    vm: FormLaporanViewModel = viewModel { FormLaporanViewModel() }
-//) {
-//    // Mengamati perubahan StateFlow agar UI otomatis recomposition
-//    val state by vm.uiState.collectAsState()
-//
-//    Column(
-//        modifier = Modifier.padding(16.dp),
-//        verticalArrangement = Arrangement.spacedBy(12.dp)
-//    ) {
-//        KolomTeks("Judul Laporan", state.judul, vm::ubahJudul)
-//
-//        // Tampilkan pesan galat jika pengguna sudah mengetik tapi kurang dari 3 karakter
-//        if (state.judul.isNotEmpty() && state.judul.trim().length < 3) {
-//            Text("Judul minimal 3 karakter", color = Color.Red)
-//        }
-//
-//        KolomTeks("Lokasi", state.lokasi, vm::ubahLokasi)
-//
-//        Button(
-//            onClick = { vm.kirimLaporan() },
-//            enabled = state.bisaKirim // Tombol aktif mengikuti aturan bisaKirim di UiState
-//        ) {
-//            Text(if (state.sedangMengirim) "Mengirim..." else "Kirim")
-//        }
-//
-//        // Tampilkan pesan sukses setelah laporan terkirim
-//        state.pesan?.let {
-//            Text(it, color = Color(0xFF2E7D32))
-//        }
-//    }
-//}
