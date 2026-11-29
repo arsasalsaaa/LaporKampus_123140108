@@ -53,11 +53,16 @@ fun App(
 ) = MaterialTheme {
     val nav = rememberNavController() // Pengendali navigasi antar layar
 
-    // Membangun instance database dan repositori offline-first sekali selama App aktif
-    val sumberOffline = remember(driverFactory) {
-        driverFactory?.let {
+    // Membangun instance database SQLDelight sekali selama App aktif
+    val database = remember(driverFactory) {
+        driverFactory?.let { buatDatabase(it) } // Membuat LaporKampusDatabase dari DriverFactory
+    }
+
+    // Membangun repositori offline-first dari instance database yang sama
+    val sumberOffline = remember(database) {
+        database?.let {
             SumberLaporanOffline(
-                db = buatDatabase(it), // Membuat LaporKampusDatabase dari DriverFactory
+                db = it, // Menggunakan instance LaporKampusDatabase
                 jaringan = SumberLaporanJaringan(LaporanApi(buatClient())) // Menyambungkan API jaringan
             )
         }
@@ -167,19 +172,20 @@ fun App(
             composable<RuteForm> {
                 val vm = viewModel {
                     FormLaporanViewModel(
-                        SumberLaporanJaringan(LaporanApi(buatClient())) // Menyuntikkan sumber jaringan ke FormLaporanViewModel
+                        sumber = SumberLaporanJaringan(LaporanApi(buatClient())), // Sumber jaringan untuk kirim laporan
+                        drafQueries = database?.drafQueries // Menyuntikkan DrafQueries untuk auto-save form ke SQLite
                     )
                 }
-                Column(modifier = Modifier.fillMaxSize()) { // Membungkus tombol kembali dan layar form dalam satu kolom
+                Column(modifier = Modifier.fillMaxSize()) {
                     TextButton(
-                        onClick = { nav.popBackStack() }, // Kembali ke Beranda tanpa menunggu form dikirim
+                        onClick = { nav.popBackStack() },
                         modifier = Modifier.padding(start = 8.dp, top = 4.dp)
                     ) {
                         Text("← Kembali")
                     }
                     FormLaporanScreen(
-                        vm = vm, // Mengirimkan ViewModel ke layar form laporan
-                        selesai = { nav.popBackStack() } // Kembali otomatis ke Beranda setelah laporan terkirim
+                        vm = vm,
+                        selesai = { nav.popBackStack() }
                     )
                 }
             }

@@ -1,0 +1,19 @@
+-- Membuat tabel 'Draf' dengan satu baris tetap (id = 1) untuk menyimpan ketikan form yang belum terkirim
+CREATE TABLE IF NOT EXISTS Draf (
+    id INTEGER NOT NULL PRIMARY KEY DEFAULT 1, -- Kunci utama tetap bernilai 1 karena hanya menyimpan 1 draf aktif
+    judul TEXT NOT NULL DEFAULT '', -- Menyimpan ketikan sementara kolom Judul Laporan
+    lokasi TEXT NOT NULL DEFAULT '' -- Menyimpan ketikan sementara kolom Lokasi Laporan
+);
+
+-- Query 'ambilDraf': mengambil draf aktif (id = 1) jika tersedia
+ambilDraf:
+SELECT * FROM Draf WHERE id = 1;
+
+-- Query 'simpanDraf': menyimpan atau menimpa draf aktif (id = 1) secara otomatis saat pengguna mengetik
+simpanDraf:
+INSERT OR REPLACE INTO Draf(id, judul, lokasi)
+VALUES (1, :judul, :lokasi);
+
+-- Query 'hapusDraf': menghapus draf dari SQLite setelah laporan berhasil dikirim
+hapusDraf:
+DELETE FROM Draf WHERE id = 1;
