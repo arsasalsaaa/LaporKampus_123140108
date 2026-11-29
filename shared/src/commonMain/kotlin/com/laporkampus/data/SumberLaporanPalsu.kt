@@ -6,35 +6,41 @@ import kotlinx.coroutines.flow.flow
 import com.laporkampus.model.Laporan
 import com.laporkampus.model.StatusLaporan
 
-// Interface Sumber sebagai kontrak penyedia data
+// Interface Sumber sebagai kontrak penyedia data di Modul 6
 interface Sumber<T> {
+    suspend fun semua(): List<T>
     suspend fun ambil(id: Int): T
     fun pantau(id: Int): Flow<T>
+    suspend fun kirim(baru: T): T
 }
 
-// Fungsi pembantu membuat objek contoh laporan awal
 fun contohLaporan(id: Int) = Laporan(id, "Proyektor mati", "GKU 1 R201", null, StatusLaporan.Baru)
 
-// Kelas konkret SumberLaporanPalsu
 class SumberLaporanPalsu : Sumber<Laporan> {
+    override suspend fun semua(): List<Laporan> {
+        delay(1000)
+        return listOf(
+            contohLaporan(1),
+            contohLaporan(2).copy(status = StatusLaporan.Diproses("Pak Joko"))
+        )
+    }
+
     override suspend fun ambil(id: Int): Laporan {
-        delay(1000) // Simulasi delay mengambil satu laporan
+        delay(1000)
         return contohLaporan(id)
     }
 
-    // SOAL 3: Melengkapi fungsi pantau untuk memancarkan 3 perubahan status laporan dengan copy()
     override fun pantau(id: Int): Flow<Laporan> = flow {
         val awal = contohLaporan(id)
-
-        // 1. Pancarkan status awal (Baru)
         emit(awal)
-        delay(1500) // Tunggu 1.5 detik
-
-        // 2. Pancarkan status kedua (Diproses) menggunakan copy()
+        delay(1500)
         emit(awal.copy(status = StatusLaporan.Diproses("Pak Joko")))
-        delay(2000) // Tunggu 2 detik
-
-        // 3. Pancarkan status ketiga (Selesai) menggunakan copy()
+        delay(2000)
         emit(awal.copy(status = StatusLaporan.Selesai("Lampu proyektor diganti")))
+    }
+
+    override suspend fun kirim(baru: Laporan): Laporan {
+        delay(800)
+        return baru.copy(id = 99)
     }
 }

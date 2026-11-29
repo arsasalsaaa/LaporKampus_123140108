@@ -27,17 +27,17 @@ class LaporanApi(
     private val baseUrl: String = "https://jsonplaceholder.typicode.com" // Alamat dasar server API
 ) {
     // Mengambil seluruh daftar laporan dari server (GET /posts)
-    suspend fun ambilSemua(): List<LaporanDto> =
-        client.get("$baseUrl/posts").body() // Memanggil GET dan mengonversi JSON array menjadi List<LaporanDto>
+    suspend fun semua(): List<LaporanDto> =
+        client.get("$baseUrl/posts").body()
 
     // Mengambil satu laporan berdasarkan ID dari server (GET /posts/{id})
-    suspend fun ambilSatu(id: Int): LaporanDto =
-        client.get("$baseUrl/posts/$id").body() // Memanggil GET dengan parameter id dan mengubahnya ke LaporanDto
+    suspend fun ambil(id: Int): LaporanDto =
+        client.get("$baseUrl/posts/$id").body()
 
     // Mengirim laporan baru ke server (POST /posts)
-    suspend fun kirim(baru: LaporanDto): LaporanDto =
-        client.post("$baseUrl/posts") { // Memanggil HTTP POST ke endpoint /posts
-            contentType(ContentType.Application.Json) // Memberi tahu server bahwa isi body berformat JSON
-            setBody(baru) // Mengubah objek LaporanDto menjadi teks JSON di body request
-        }.body() // Membaca respons JSON dari server dan mengembalikannya sebagai LaporanDto
+    suspend fun kirim(baru: LaporanBaruDto): LaporanDto =
+        client.post("$baseUrl/posts") {
+            contentType(ContentType.Application.Json)
+            setBody(baru)
+        }.body()
 }
