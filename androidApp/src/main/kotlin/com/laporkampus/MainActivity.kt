@@ -6,6 +6,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview
+import com.laporkampus.db.DriverFactory // Mengimpor DriverFactory untuk menyambungkan SQLite Android
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -13,7 +14,9 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
 
         setContent {
-            App()
+            App(
+                driverFactory = DriverFactory(applicationContext) // Mengirimkan instance DriverFactory dengan Context aplikasi Android
+            )
         }
     }
 }
