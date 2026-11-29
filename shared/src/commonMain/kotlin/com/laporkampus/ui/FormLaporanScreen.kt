@@ -34,7 +34,7 @@ fun FormLaporanScreen(
     ) {
         // Kolom input teks untuk Judul Laporan
         KolomTeks("Judul Laporan", state.judul, vm::ubahJudul)
-        
+
         // Menampilkan pesan galat merah jika judul diisi tapi kurang dari 3 karakter
         if (state.judul.isNotEmpty() && state.judul.trim().length < 3) {
             Text("Judul minimal 3 karakter", color = Color.Red)

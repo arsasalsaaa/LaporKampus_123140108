@@ -15,6 +15,7 @@ kotlin = "2.4.20"
 kotlinx-coroutines = "1.11.0"
 material3 = "1.12.0-alpha03"
 ktor = "3.0.3" # Versi Ktor Client yang kompatibel dengan Kotlin Multiplatform
+sqldelight = "2.0.2" # Versi SQLDelight yang kompatibel dengan Kotlin Multiplatform
 
 [libraries]
 kotlin-test = { module = "org.jetbrains.kotlin:kotlin-test", version.ref = "kotlin" }
@@ -40,6 +41,11 @@ ktor-client-content-negotiation = { module = "io.ktor:ktor-client-content-negoti
 ktor-serialization-kotlinx-json = { module = "io.ktor:ktor-serialization-kotlinx-json", version.ref = "ktor" } # Penghubung Ktor dengan kotlinx.serialization
 ktor-client-okhttp = { module = "io.ktor:ktor-client-okhttp", version.ref = "ktor" } # Engine HTTP khusus Android & Desktop JVM
 ktor-client-darwin = { module = "io.ktor:ktor-client-darwin", version.ref = "ktor" } # Engine HTTP khusus iOS
+sqldelight-runtime = { module = "app.cash.sqldelight:runtime", version.ref = "sqldelight" } # Inti runtime SQLDelight di commonMain
+sqldelight-coroutines = { module = "app.cash.sqldelight:coroutines-extensions", version.ref = "sqldelight" } # Ekstensi Flow untuk memantau query secara reaktif
+sqldelight-android-driver = { module = "app.cash.sqldelight:android-driver", version.ref = "sqldelight" } # Driver SQLite khusus platform Android
+sqldelight-sqlite-driver = { module = "app.cash.sqldelight:sqlite-driver", version.ref = "sqldelight" } # Driver SQLite untuk Desktop/JVM (opsional jika ada desktopMain)
+sqldelight-native-driver = { module = "app.cash.sqldelight:native-driver", version.ref = "sqldelight" } # Driver SQLite untuk iOS (opsional jika ada iosMain)
 
 [plugins]
 androidApplication = { id = "com.android.application", version.ref = "agp" }
@@ -48,3 +54,4 @@ composeMultiplatform = { id = "org.jetbrains.compose", version.ref = "composeMul
 composeCompiler = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 kotlinJvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
 kotlinMultiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }
+sqldelight = { id = "app.cash.sqldelight", version.ref = "sqldelight" } # Plugin Gradle pembangkit kode Kotlin dari file .sq
