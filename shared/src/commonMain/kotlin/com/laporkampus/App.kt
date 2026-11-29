@@ -45,47 +45,40 @@ import com.laporkampus.data.buatClient // Mengimpor fungsi pembuat HttpClient Kt
 import androidx.compose.runtime.LaunchedEffect // Mengimpor LaunchedEffect untuk menjalankan operasi database saat App dibuka
 import androidx.compose.runtime.remember // Mengimpor remember untuk menyimpan instance database agar tidak dibuat berulang kali
 import com.laporkampus.db.buatDatabase // Mengimpor fungsi pembantu pembuat instance LaporKampusDatabase
+import com.laporkampus.data.SumberLaporanOffline // Mengimpor repositori offline-first SQLDelight
 
 @Composable
 fun App(
-    driverFactory: DriverFactory? = null // Parameter opsional penyedia driver SQLite sesuai platform (default null agar pemanggilan lama tidak error)
+    driverFactory: DriverFactory? = null // Parameter penyedia driver SQLite sesuai platform
 ) = MaterialTheme {
     val nav = rememberNavController() // Pengendali navigasi antar layar
 
-    // UJI COBA BAGIAN 2 NO. 4
-    val database = remember(driverFactory) { // Membuat instance database SQLDelight sekali saja
-        driverFactory?.let { buatDatabase(it) } // Membangun database jika driverFactory dikirim dari platform
+    // Membangun instance database dan repositori offline-first sekali selama App aktif
+    val sumberOffline = remember(driverFactory) {
+        driverFactory?.let {
+            SumberLaporanOffline(
+                db = buatDatabase(it), // Membuat LaporKampusDatabase dari DriverFactory
+                jaringan = SumberLaporanJaringan(LaporanApi(buatClient())) // Menyambungkan API jaringan
+            )
+        }
     }
 
-    LaunchedEffect(database) { // Menjalankan pengujian query saat database siap
-        val queries = database?.laporanQueries ?: return@LaunchedEffect // Mengambil objek LaporanQueries
+    // Mengamati tabel SQLite lokal secara real-time & menyegarkan dari server saat aplikasi dibuka
+    LaunchedEffect(sumberOffline) {
+        val repo = sumberOffline ?: return@LaunchedEffect // Keluar jika driverFactory belum tersedia
 
-        // 1. Panggil simpan pertama kali
-        queries.simpan(
-            id = 101L, // ID laporan pertama
-            judul = "AC Kelas Rusak", // Judul laporan pertama
-            lokasi = "GKU 1 R104", // Lokasi laporan pertama
-            fotoUrl = null, // Tanpa foto
-            status = "BARU" // Status awal
-        )
+        // Menyegarkan cache lokal dari jaringan (jika offline/error jaringan, catch mencegah crash)
+        try {
+            repo.segarkan()
+        } catch (e: Exception) {
+            println("Mode offline aktif, menampilkan cache lokal: ${e.message}")
+        }
 
-        // 2. Panggil simpan kedua kali
-        queries.simpan(
-            id = 102L, // ID laporan kedua
-            judul = "Keran Wastafel Bocor", // Judul laporan kedua
-            lokasi = "Lab Multimedia", // Lokasi laporan kedua
-            fotoUrl = "https://contoh.id/foto.jpg", // Contoh URL foto
-            status = "DIPROSES" // Status laporan kedua
-        )
-
-        // 3. Ambil seluruh isi tabel Laporan menggunakan executeAsList()
-        val hasilDaftar = queries.semua().executeAsList()
-
-        // 4. Cetak hasilnya ke Logcat
-        println("=== HASIL SQLDELIGHT (executeAsList) ===")
-        println("Total baris tersimpan: ${hasilDaftar.size}")
-        hasilDaftar.forEach { item ->
-            println("Data DB -> id=${item.id}, judul=${item.judul}, lokasi=${item.lokasi}, status=${item.status}")
+        // Memantau aliran data SQLite lokal dan meneruskannya ke state layar Beranda
+        repo.pantauSemua().collect { daftarDariSqlite ->
+            if (daftarDariSqlite.isNotEmpty()) {
+                PenyimpananLaporan.setDaftarAwal(daftarDariSqlite) // Memperbarui daftar Beranda dari SQLite lokal
+            }
         }
     }
 
