@@ -3,6 +3,7 @@ package com.laporkampus
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -25,6 +26,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import com.laporkampus.data.PenyimpananLaporan
+import com.laporkampus.db.DriverFactory
 import com.laporkampus.nav.RuteAsisten
 import com.laporkampus.nav.RuteBeranda
 import com.laporkampus.nav.RuteDetail
@@ -36,13 +38,19 @@ import com.laporkampus.ui.FormLaporanScreen
 import com.laporkampus.ui.LayarDetail
 import com.laporkampus.ui.MenuBawahRapi
 import com.laporkampus.ui.SapaanPelapor
+import com.laporkampus.ui.FormLaporanViewModel
+import com.laporkampus.data.LaporanApi // Mengimpor API client Ktor untuk komunikasi jaringan
+import com.laporkampus.data.SumberLaporanJaringan // Mengimpor sumber data jaringan yang mengimplementasikan Sumber<Laporan>
+import com.laporkampus.data.buatClient // Mengimpor fungsi pembuat HttpClient Ktor
 
 @Composable
-fun App() = MaterialTheme {
-    val nav = rememberNavController()
+fun App(
+    driverFactory: DriverFactory? = null // Parameter opsional penyedia driver SQLite sesuai platform (default null agar pemanggilan lama tidak error)
+) = MaterialTheme {
+    val nav = rememberNavController() // Pengendali navigasi antar layar
 
     Scaffold(
-        bottomBar = { MenuBawahRapi(nav) }
+        bottomBar = { MenuBawahRapi(nav) } // Menu navigasi bawah
     ) { innerPadding ->
         NavHost(
             navController = nav,
@@ -82,8 +90,11 @@ fun App() = MaterialTheme {
 
             // Rute 2: Asisten AI
             composable<RuteAsisten> {
-                var catatan by rememberSaveable { mutableStateOf("") }
-                Column(modifier = Modifier.padding(16.dp)) {
+                var catatan by rememberSaveable { mutableStateOf("") } // Menyimpan teks catatan secara sementara
+                Column(modifier = Modifier.padding(16.dp)) { // Wadah kolom utama layar Asisten
+                    TextButton(onClick = { nav.popBackStack() }) { // Tombol untuk kembali ke layar sebelumnya
+                        Text("← Kembali")
+                    }
                     Text("Halaman Asisten Kampus", fontSize = 20.sp, fontWeight = FontWeight.Bold)
                     OutlinedTextField(
                         value = catatan,
@@ -95,7 +106,10 @@ fun App() = MaterialTheme {
 
             // Rute 3: Profil
             composable<RuteProfil> {
-                Column(modifier = Modifier.padding(16.dp)) {
+                Column(modifier = Modifier.padding(16.dp)) { // Wadah kolom utama layar Profil
+                    TextButton(onClick = { nav.popBackStack() }) { // Tombol untuk kembali ke layar sebelumnya
+                        Text("← Kembali")
+                    }
                     Text("Profil Pelapor", fontSize = 20.sp, fontWeight = FontWeight.Bold)
                     Text("Nama: Arsa Salsabila")
                     Text("NIM: 123140108")
@@ -118,9 +132,23 @@ fun App() = MaterialTheme {
 
             // Rute 5: Form Tambah Laporan Baru
             composable<RuteForm> {
-                FormLaporanScreen(
-                    selesai = { nav.popBackStack() } // Kembali otomatis ke Beranda setelah laporan terkirim
-                )
+                val vm = viewModel {
+                    FormLaporanViewModel(
+                        SumberLaporanJaringan(LaporanApi(buatClient())) // Menyuntikkan sumber jaringan ke FormLaporanViewModel
+                    )
+                }
+                Column(modifier = Modifier.fillMaxSize()) { // Membungkus tombol kembali dan layar form dalam satu kolom
+                    TextButton(
+                        onClick = { nav.popBackStack() }, // Kembali ke Beranda tanpa menunggu form dikirim
+                        modifier = Modifier.padding(start = 8.dp, top = 4.dp)
+                    ) {
+                        Text("← Kembali")
+                    }
+                    FormLaporanScreen(
+                        vm = vm, // Mengirimkan ViewModel ke layar form laporan
+                        selesai = { nav.popBackStack() } // Kembali otomatis ke Beranda setelah laporan terkirim
+                    )
+                }
             }
         }
     }

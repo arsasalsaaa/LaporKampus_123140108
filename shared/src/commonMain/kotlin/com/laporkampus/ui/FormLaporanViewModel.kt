@@ -14,6 +14,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import com.laporkampus.data.PenyimpananLaporan // Mengimpor PenyimpananLaporan agar daftar di Beranda ikut ter-update
 
 // Extension function mengubah FormLaporanUiState menjadi objek domain Laporan
 fun FormLaporanUiState.keLaporan() = Laporan(0, judul, lokasi, null, StatusLaporan.Baru)
@@ -45,6 +46,7 @@ class FormLaporanViewModel(
             _uiState.update { it.copy(sedangMengirim = true) } // Mengubah status sedangMengirim menjadi true (indikator loading)
             _uiState.value = try { // Menangkap hasil eksekusi pengiriman data
                 sumber.kirim(s.keLaporan()) // Memanggil fungsi kirim pada sumber data (REST API / Lokal)
+                PenyimpananLaporan.tambah(s.judul, s.lokasi) // Menambahkan laporan baru ke daftar Beranda secara real-time
                 FormLaporanUiState(pesan = "Laporan terkirim") // Reset state form & beri pesan sukses "Laporan terkirim"
             } catch (e: CancellationException) { // Menangkap pembatalan coroutine
                 throw e // Melempar ulang CancellationException agar coroutine tidak menggantung
