@@ -78,6 +78,7 @@ fun App(
     )
     val jsonPermintaan = Json.encodeToString(contohPermintaan) // Mengubah objek request menjadi string JSON
     println("ModelAi -> JSON Request valid (${jsonPermintaan.length} karakter)") // Mencetak bukti keberhasilan ke Logcat
+    println("ModelAi -> Model aktif: ${GeminiDto.NAMA_MODEL}, JSON Request valid (${jsonPermintaan.length} karakter)") // Memverifikasi nama model dan JSON request di Logcat
     val pemberitahu = remember { PemberitahuPalsu() } // Membuat satu instance PemberitahuPalsu selama aplikasi aktif
     val layananNotifikasi = remember { LayananNotifikasiPalsu() } // Instance LayananNotifikasiPalsu untuk fitur kelompok
     // Membangun instance database SQLDelight sekali selama App aktif
