@@ -57,6 +57,9 @@ import com.laporkampus.ai.SKEMA_SARAN // Mengimpor konstanta skema JSON terstruk
 import com.laporkampus.ai.SaranLaporan // Mengimpor model data SaranLaporan
 import kotlinx.serialization.encodeToString // Mengimpor fungsi ekstensi konversi objek ke string JSON
 import kotlinx.serialization.json.Json // Mengimpor parser JSON kotlinx.serialization
+import com.laporkampus.ai.AsistenPalsu // Mengimpor implementasi AsistenPalsu untuk pengujian awal layar Asisten
+import com.laporkampus.ui.AsistenViewModel // Mengimpor ViewModel pengelola 4 keadaan layar Asisten
+import com.laporkampus.ui.LayarAsisten // Mengimpor layar Asisten lengkap dengan KartuSaran
 
 @Composable
 fun App(
@@ -154,20 +157,13 @@ fun App(
                 }
             }
 
-            // Rute 2: Asisten AI
+            // Rute 2: Asisten AI (Menggunakan AsistenPalsu dengan 4 keadaan lengkap)
             composable<RuteAsisten> {
-                var catatan by rememberSaveable { mutableStateOf("") } // Menyimpan teks catatan secara sementara
-                Column(modifier = Modifier.padding(16.dp)) { // Wadah kolom utama layar Asisten
-                    TextButton(onClick = { nav.popBackStack() }) { // Tombol untuk kembali ke layar sebelumnya
-                        Text("← Kembali")
-                    }
-                    Text("Halaman Asisten Kampus", fontSize = 20.sp, fontWeight = FontWeight.Bold)
-                    OutlinedTextField(
-                        value = catatan,
-                        onValueChange = { catatan = it },
-                        label = { Text("Tulis catatan") }
-                    )
-                }
+                val vm = viewModel { AsistenViewModel(asisten = AsistenPalsu()) } // Membuat AsistenViewModel dengan AsistenPalsu
+                LayarAsisten(
+                    vm = vm, // Meneruskan ViewModel ke layar Asisten
+                    kembali = { nav.popBackStack() } // Aksi tombol kembali ke layar sebelumnya
+                )
             }
 
             // Rute 3: Profil
