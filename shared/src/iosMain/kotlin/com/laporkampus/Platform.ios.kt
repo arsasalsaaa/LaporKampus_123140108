@@ -8,6 +8,6 @@ class IOSPlatform: Platform {
 
 actual fun getPlatform(): Platform = IOSPlatform()
 
-actual fun vibrate(){
-    println("Getar")
-}
+//actual fun vibrate(){
+//    println("Getar")
+//}

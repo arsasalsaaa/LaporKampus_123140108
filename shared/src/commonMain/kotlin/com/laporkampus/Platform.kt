@@ -25,4 +25,4 @@ fun sapaan(): String {
 }
 
 // Mendeklarasikan kontrak fungsi getar (vibrate) lintas platform di commonMain
-expect fun vibrate() // Setiap platform (Android, iOS, Desktop) wajib menyediakan implementasi actual-nya ===
+//expect fun vibrate() // Setiap platform (Android, iOS, Desktop) wajib menyediakan implementasi actual-nya ===

@@ -120,6 +120,8 @@ kotlin {
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test) // Pustaka pengujian unit bersama
+            implementation(libs.kotlin.test) // Pustaka pengujian unit bersama
+            implementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.9.0") // Pustaka pengujian coroutine (runTest, StandardTestDispatcher)
         }
     }
 }

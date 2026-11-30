@@ -36,3 +36,16 @@ class AsistenPalsu(
         )
     }
 }
+
+// Implementasi tiruan yang selalu mengembalikan kegagalan untuk menguji keadaan Gagal tanpa mematikan internet
+class AsistenGagal(
+    private val pesanError: String = "Koneksi ke layanan Gemini terputus (Simulasi AsistenGagal).", // Pesan galat simulasi
+    private val jedaSimulasiMs: Long = 600L // Jeda singkat agar transisi Memuat -> Gagal terlihat
+) : AsistenAi {
+
+    // Selalu mengembalikan Result.failure setelah jeda singkat
+    override suspend fun analisisLaporan(deskripsi: String): Result<SaranLaporan> {
+        delay(jedaSimulasiMs) // Mensimulasikan waktu tunggu jaringan sebelum gagal
+        return Result.failure(IllegalStateException(pesanError)) // Mengembalikan kegagalan terkendali tanpa crash
+    }
+}

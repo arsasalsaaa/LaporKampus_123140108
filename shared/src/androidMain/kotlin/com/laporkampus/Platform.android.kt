@@ -21,6 +21,6 @@ class AndroidPlatform : Platform {
  */
 actual fun getPlatform(): Platform = AndroidPlatform()
 
-actual fun vibrate() {
-    println("Getar")
-}
+//actual fun vibrate() {
+//    println("Getar")
+//}
