@@ -59,7 +59,7 @@ data class SaranLaporan(
 
 // 4. Kumpulan DTO (Data Transfer Object) untuk format Request & Response resmi REST API Gemini
 object GeminiDto {
-    const val NAMA_MODEL = "gemini-2.5-flash" // Nama model resmi Gemini dari dokumentasi ai.google.dev yang mendukung Structured Outputs
+    const val NAMA_MODEL = "gemini-3.8-flash" // Nama model aktif Gemini sesuai pesan pembaruan dari server API
 
     // Payload utama permintaan HTTP POST ke endpoint generateContent Gemini
     @Serializable

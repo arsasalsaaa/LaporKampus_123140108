@@ -60,6 +60,7 @@ import kotlinx.serialization.json.Json // Mengimpor parser JSON kotlinx.serializ
 import com.laporkampus.ai.AsistenPalsu // Mengimpor implementasi AsistenPalsu untuk pengujian awal layar Asisten
 import com.laporkampus.ui.AsistenViewModel // Mengimpor ViewModel pengelola 4 keadaan layar Asisten
 import com.laporkampus.ui.LayarAsisten // Mengimpor layar Asisten lengkap dengan KartuSaran
+import com.laporkampus.ai.AsistenGemini // Mengimpor implementasi AsistenGemini yang terhubung ke REST API Gemini
 
 @Composable
 fun App(
@@ -157,9 +158,9 @@ fun App(
                 }
             }
 
-            // Rute 2: Asisten AI (Menggunakan AsistenPalsu dengan 4 keadaan lengkap)
+            // Rute 2: Asisten AI (Mengganti satu baris dari AsistenPalsu() menjadi AsistenGemini())
             composable<RuteAsisten> {
-                val vm = viewModel { AsistenViewModel(asisten = AsistenPalsu()) } // Membuat AsistenViewModel dengan AsistenPalsu
+                val vm = viewModel { AsistenViewModel(asisten = AsistenGemini()) } // Satu baris yang diganti dari AsistenPalsu() ke AsistenGemini()
                 LayarAsisten(
                     vm = vm, // Meneruskan ViewModel ke layar Asisten
                     kembali = { nav.popBackStack() } // Aksi tombol kembali ke layar sebelumnya
