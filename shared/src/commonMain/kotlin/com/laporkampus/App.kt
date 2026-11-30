@@ -47,6 +47,8 @@ import androidx.compose.runtime.remember // Mengimpor remember untuk menyimpan i
 import com.laporkampus.db.buatDatabase // Mengimpor fungsi pembantu pembuat instance LaporKampusDatabase
 import com.laporkampus.data.SumberLaporanOffline // Mengimpor repositori offline-first SQLDelight
 import com.laporkampus.platform.PemberitahuPalsu // Mengimpor kelas PemberitahuPalsu untuk mencatat pesan notifikasi
+import com.laporkampus.platform.LayananNotifikasiPalsu // Mengimpor versi palsu layanan notifikasi kelompok
+import com.laporkampus.platform.PesanNotifikasi // Mengimpor model data PesanNotifikasi
 
 @Composable
 fun App(
@@ -54,7 +56,7 @@ fun App(
 ) = MaterialTheme {
     val nav = rememberNavController() // Pengendali navigasi antar layar
     val pemberitahu = remember { PemberitahuPalsu() } // Membuat satu instance PemberitahuPalsu selama aplikasi aktif
-
+    val layananNotifikasi = remember { LayananNotifikasiPalsu() } // Instance LayananNotifikasiPalsu untuk fitur kelompok
     // Membangun instance database SQLDelight sekali selama App aktif
     val database = remember(driverFactory) {
         driverFactory?.let { buatDatabase(it) } // Membuat LaporKampusDatabase dari DriverFactory
@@ -188,9 +190,16 @@ fun App(
                     FormLaporanScreen(
                         vm = vm,
                         selesai = {
-                            pemberitahu.kirim( // Mencatat notifikasi ke mutableListOf di PemberitahuPalsu saat laporan terkirim
+                            pemberitahu.kirim(
                                 judul = "Laporan Terkirim",
                                 pesan = "Laporan baru berhasil ditambahkan ke daftar"
+                            )
+                            layananNotifikasi.tampilkan( // Memicu versi palsu layanan notifikasi kelompok saat laporan terkirim
+                                PesanNotifikasi(
+                                    id = layananNotifikasi.riwayatTampil.size + 1, // Memberi ID berurutan otomatis
+                                    judul = "Status Laporan Kampus", // Judul notifikasi
+                                    isi = "Laporan berhasil dicatat oleh sistem" // Isi pesan notifikasi
+                                )
                             )
                             nav.popBackStack()
                         }
