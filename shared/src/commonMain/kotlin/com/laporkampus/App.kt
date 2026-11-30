@@ -46,12 +46,14 @@ import androidx.compose.runtime.LaunchedEffect // Mengimpor LaunchedEffect untuk
 import androidx.compose.runtime.remember // Mengimpor remember untuk menyimpan instance database agar tidak dibuat berulang kali
 import com.laporkampus.db.buatDatabase // Mengimpor fungsi pembantu pembuat instance LaporKampusDatabase
 import com.laporkampus.data.SumberLaporanOffline // Mengimpor repositori offline-first SQLDelight
+import com.laporkampus.platform.PemberitahuPalsu // Mengimpor kelas PemberitahuPalsu untuk mencatat pesan notifikasi
 
 @Composable
 fun App(
     driverFactory: DriverFactory? = null // Parameter penyedia driver SQLite sesuai platform
 ) = MaterialTheme {
     val nav = rememberNavController() // Pengendali navigasi antar layar
+    val pemberitahu = remember { PemberitahuPalsu() } // Membuat satu instance PemberitahuPalsu selama aplikasi aktif
 
     // Membangun instance database SQLDelight sekali selama App aktif
     val database = remember(driverFactory) {
@@ -185,7 +187,13 @@ fun App(
                     }
                     FormLaporanScreen(
                         vm = vm,
-                        selesai = { nav.popBackStack() }
+                        selesai = {
+                            pemberitahu.kirim( // Mencatat notifikasi ke mutableListOf di PemberitahuPalsu saat laporan terkirim
+                                judul = "Laporan Terkirim",
+                                pesan = "Laporan baru berhasil ditambahkan ke daftar"
+                            )
+                            nav.popBackStack()
+                        }
                     )
                 }
             }

@@ -24,4 +24,5 @@ fun sapaan(): String {
     return "LaporKampus berjalan di ${getPlatform().name}"
 }
 
-// ===
+// Mendeklarasikan kontrak fungsi getar (vibrate) lintas platform di commonMain
+expect fun vibrate() // Setiap platform (Android, iOS, Desktop) wajib menyediakan implementasi actual-nya ===
