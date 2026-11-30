@@ -2,7 +2,10 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <uses-permission android:name="android.permission.INTERNET" />
-
+    <!-- Mendeklarasikan bahwa fitur kamera bersifat opsional agar aplikasi tetap bisa dipasang di perangkat tanpa kamera -->
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <!-- Meminta izin akses kamera perangkat untuk mengambil foto bukti laporan kampus -->
+    <uses-permission android:name="android.permission.CAMERA" />
     <application
         android:allowBackup="true"
         android:icon="@mipmap/ic_launcher"
@@ -10,6 +13,7 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@android:style/Theme.Material.Light.NoActionBar">
+
         <activity
             android:exported="true"
             android:name=".MainActivity">

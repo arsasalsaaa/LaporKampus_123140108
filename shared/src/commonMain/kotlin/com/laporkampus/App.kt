@@ -49,6 +49,7 @@ import com.laporkampus.data.SumberLaporanOffline // Mengimpor repositori offline
 import com.laporkampus.platform.PemberitahuPalsu // Mengimpor kelas PemberitahuPalsu untuk mencatat pesan notifikasi
 import com.laporkampus.platform.LayananNotifikasiPalsu // Mengimpor versi palsu layanan notifikasi kelompok
 import com.laporkampus.platform.PesanNotifikasi // Mengimpor model data PesanNotifikasi
+import com.laporkampus.platform.TombolFoto // Mengimpor komponen TombolFoto lintas platform
 
 @Composable
 fun App(
@@ -186,6 +187,14 @@ fun App(
                         modifier = Modifier.padding(start = 8.dp, top = 4.dp)
                     ) {
                         Text("← Kembali")
+                    }
+                    // Menampilkan tombol ambil foto bukti di layar Form Laporan
+                    Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) {
+                        TombolFoto(
+                            onFotoDiambil = { infoFoto -> // Menerima keterangan foto saat berhasil dipotret
+                                println("TombolFoto -> $infoFoto") // Mencetak info foto ke Logcat
+                            }
+                        )
                     }
                     FormLaporanScreen(
                         vm = vm,
