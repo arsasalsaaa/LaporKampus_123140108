@@ -51,12 +51,18 @@ import com.laporkampus.platform.LayananNotifikasiPalsu // Mengimpor versi palsu 
 import com.laporkampus.platform.PesanNotifikasi // Mengimpor model data PesanNotifikasi
 import com.laporkampus.platform.TombolFoto // Mengimpor komponen TombolFoto lintas platform
 import com.laporkampus.ai.PenyusunPrompt // Mengimpor objek PenyusunPrompt untuk menyusun prompt empat bagian
+import com.laporkampus.ai.KonfigurasiAi // Mengimpor objek KonfigurasiAi hasil generate dari local.properties
 
 @Composable
 fun App(
     driverFactory: DriverFactory? = null // Parameter penyedia driver SQLite sesuai platform
 ) = MaterialTheme {
     val nav = rememberNavController() // Pengendali navigasi antar layar
+    // Mengecek apakah kunci API Gemini dari local.properties sudah berhasil dimuat tanpa mencetak isi kuncinya ke log
+    LaunchedEffect(Unit) {
+        val statusKunci = if (KonfigurasiAi.GEMINI_API_KEY.isNotBlank()) "TERMUAT (${KonfigurasiAi.GEMINI_API_KEY.length} karakter)" else "KOSONG"
+        println("KonfigurasiAi -> Status GEMINI_API_KEY: $statusKunci") // Mencetak status pemuatan kunci ke Logcat
+    }
     val pemberitahu = remember { PemberitahuPalsu() } // Membuat satu instance PemberitahuPalsu selama aplikasi aktif
     val layananNotifikasi = remember { LayananNotifikasiPalsu() } // Instance LayananNotifikasiPalsu untuk fitur kelompok
     // Membangun instance database SQLDelight sekali selama App aktif
