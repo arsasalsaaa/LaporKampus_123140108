@@ -50,6 +50,7 @@ import com.laporkampus.platform.PemberitahuPalsu // Mengimpor kelas PemberitahuP
 import com.laporkampus.platform.LayananNotifikasiPalsu // Mengimpor versi palsu layanan notifikasi kelompok
 import com.laporkampus.platform.PesanNotifikasi // Mengimpor model data PesanNotifikasi
 import com.laporkampus.platform.TombolFoto // Mengimpor komponen TombolFoto lintas platform
+import com.laporkampus.ai.PenyusunPrompt // Mengimpor objek PenyusunPrompt untuk menyusun prompt empat bagian
 
 @Composable
 fun App(
@@ -199,15 +200,20 @@ fun App(
                     FormLaporanScreen(
                         vm = vm,
                         selesai = {
+                            val promptTersusun = PenyusunPrompt.susunPrompt( // Menyusun prompt empat bagian dari judul laporan
+                                deskripsiMentah = vm.uiState.value.judul // Mengambil teks judul laporan yang diketik pengguna
+                            )
+                            println("PenyusunPrompt ->\n$promptTersusun") // Mencetak hasil prompt ke Logcat untuk verifikasi
+
                             pemberitahu.kirim(
                                 judul = "Laporan Terkirim",
                                 pesan = "Laporan baru berhasil ditambahkan ke daftar"
                             )
-                            layananNotifikasi.tampilkan( // Memicu versi palsu layanan notifikasi kelompok saat laporan terkirim
+                            layananNotifikasi.tampilkan(
                                 PesanNotifikasi(
-                                    id = layananNotifikasi.riwayatTampil.size + 1, // Memberi ID berurutan otomatis
-                                    judul = "Status Laporan Kampus", // Judul notifikasi
-                                    isi = "Laporan berhasil dicatat oleh sistem" // Isi pesan notifikasi
+                                    id = layananNotifikasi.riwayatTampil.size + 1,
+                                    judul = "Status Laporan Kampus",
+                                    isi = "Laporan berhasil dicatat oleh sistem"
                                 )
                             )
                             nav.popBackStack()
