@@ -52,6 +52,11 @@ import com.laporkampus.platform.PesanNotifikasi // Mengimpor model data PesanNot
 import com.laporkampus.platform.TombolFoto // Mengimpor komponen TombolFoto lintas platform
 import com.laporkampus.ai.PenyusunPrompt // Mengimpor objek PenyusunPrompt untuk menyusun prompt empat bagian
 import com.laporkampus.ai.KonfigurasiAi // Mengimpor objek KonfigurasiAi hasil generate dari local.properties
+import com.laporkampus.ai.GeminiDto // Mengimpor DTO permintaan dan respons Gemini API
+import com.laporkampus.ai.SKEMA_SARAN // Mengimpor konstanta skema JSON terstruktur untuk saran laporan
+import com.laporkampus.ai.SaranLaporan // Mengimpor model data SaranLaporan
+import kotlinx.serialization.encodeToString // Mengimpor fungsi ekstensi konversi objek ke string JSON
+import kotlinx.serialization.json.Json // Mengimpor parser JSON kotlinx.serialization
 
 @Composable
 fun App(
@@ -63,6 +68,16 @@ fun App(
         val statusKunci = if (KonfigurasiAi.GEMINI_API_KEY.isNotBlank()) "TERMUAT (${KonfigurasiAi.GEMINI_API_KEY.length} karakter)" else "KOSONG"
         println("KonfigurasiAi -> Status GEMINI_API_KEY: $statusKunci") // Mencetak status pemuatan kunci ke Logcat
     }
+    val contohPermintaan = GeminiDto.PermintaanGemini(
+        contents = listOf(
+            GeminiDto.Konten(
+                parts = listOf(GeminiDto.BagianTeks("AC ruang E201 bocor")) // Contoh teks input
+            )
+        ),
+        generationConfig = GeminiDto.KonfigurasiGenerasi(responseSchema = SKEMA_SARAN) // Menyematkan skema terstruktur
+    )
+    val jsonPermintaan = Json.encodeToString(contohPermintaan) // Mengubah objek request menjadi string JSON
+    println("ModelAi -> JSON Request valid (${jsonPermintaan.length} karakter)") // Mencetak bukti keberhasilan ke Logcat
     val pemberitahu = remember { PemberitahuPalsu() } // Membuat satu instance PemberitahuPalsu selama aplikasi aktif
     val layananNotifikasi = remember { LayananNotifikasiPalsu() } // Instance LayananNotifikasiPalsu untuk fitur kelompok
     // Membangun instance database SQLDelight sekali selama App aktif
