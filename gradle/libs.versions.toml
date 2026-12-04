@@ -16,6 +16,7 @@ kotlinx-coroutines = "1.11.0"
 material3 = "1.12.0-alpha03"
 ktor = "3.0.3" # Versi Ktor Client yang kompatibel dengan Kotlin Multiplatform
 sqldelight = "2.0.2" # Versi SQLDelight yang kompatibel dengan Kotlin Multiplatform
+koin = "4.0.2" # Versi Koin 4.0 untuk Kotlin Multiplatform dan Compose
 
 [libraries]
 kotlin-test = { module = "org.jetbrains.kotlin:kotlin-test", version.ref = "kotlin" }
@@ -46,6 +47,12 @@ sqldelight-coroutines = { module = "app.cash.sqldelight:coroutines-extensions", 
 sqldelight-android-driver = { module = "app.cash.sqldelight:android-driver", version.ref = "sqldelight" } # Driver SQLite khusus platform Android
 sqldelight-sqlite-driver = { module = "app.cash.sqldelight:sqlite-driver", version.ref = "sqldelight" } # Driver SQLite untuk Desktop/JVM (opsional jika ada desktopMain)
 sqldelight-native-driver = { module = "app.cash.sqldelight:native-driver", version.ref = "sqldelight" } # Driver SQLite untuk iOS (opsional jika ada iosMain)
+# ... library lama tetap dipertahankan ...
+koin-core = { module = "io.insert-koin:koin-core", version.ref = "koin" } # Inti Koin (module, single, factory, get)
+koin-compose = { module = "io.insert-koin:koin-compose", version.ref = "koin" } # Integrasi KoinApplication di Compose
+koin-compose-viewmodel = { module = "io.insert-koin:koin-compose-viewmodel", version.ref = "koin" } # Fungsi koinViewModel() untuk layar Compose
+koin-test = { module = "io.insert-koin:koin-test", version.ref = "koin" } # Utilitas KoinTest untuk pengujian modul DI
+compose-ui-test = { module = "org.jetbrains.compose.ui:ui-test", version.ref = "composeMultiplatform" } # Pustaka UI test Compose Multiplatform
 
 [plugins]
 androidApplication = { id = "com.android.application", version.ref = "agp" }

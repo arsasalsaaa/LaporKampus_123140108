@@ -96,6 +96,7 @@ kotlin {
         jvmMain.dependencies {
             implementation(libs.ktor.client.okhttp) // Engine HTTP OkHttp untuk Desktop/JVM
             implementation(libs.sqldelight.sqlite.driver) // Driver SQLite untuk Desktop/JVM
+            implementation(compose.desktop.currentOs) // Engine rendering desktop JVM agar UI test berjalan tanpa emulator
         }
         commonMain {
             kotlin.srcDir(generateKonfigurasiAi) // Menghubungkan folder hasil generate KonfigurasiAi ke sourceSet commonMain
@@ -116,12 +117,20 @@ kotlin {
                 implementation(libs.ktor.serialization.kotlinx.json) // Penghubung Ktor dengan kotlinx.serialization
                 implementation(libs.sqldelight.runtime) // Runtime SQLDelight untuk commonMain
                 implementation(libs.sqldelight.coroutines) // Ekstensi Flow untuk memantau query SQLDelight
+                // ... dependensi commonMain lama tetap dipertahankan ...
+                implementation(libs.koin.core) // Pustaka inti Dependency Injection Koin
+                implementation(libs.koin.compose) // Pustaka KoinApplication untuk Compose Multiplatform
+                implementation(libs.koin.compose.viewmodel) // Pustaka koinViewModel() untuk menyuntikkan ViewModel ke layar
             }
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test) // Pustaka pengujian unit bersama
             implementation(libs.kotlin.test) // Pustaka pengujian unit bersama
             implementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.9.0") // Pustaka pengujian coroutine (runTest, StandardTestDispatcher)
+            implementation(libs.kotlin.test) // Pustaka assertion dan anotasi @Test lintas platform
+            implementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.9.0") // Pustaka runTest dan StandardTestDispatcher untuk menguji coroutine
+            implementation(libs.koin.test) // Pustaka KoinTest untuk memverifikasi rakitan modul Koin
+            implementation(libs.compose.ui.test) // Pustaka runComposeUiTest untuk pengujian antarmuka pengguna
         }
     }
 }
