@@ -39,12 +39,9 @@ class FormLaporanViewModel(
             val drafTersimpan = withContext(Dispatchers.IO) {
                 drafQueries?.ambilDraf()?.executeAsOneOrNull() // Mengambil baris draf jika ada di SQLite
             }
-            if (drafTersimpan != null && (drafTersimpan.judul.isNotBlank() || drafTersimpan.lokasi.isNotBlank())) {
-                _uiState.update {
-                    it.copy(
-                        judul = drafTersimpan.judul, // Mengisi kembali kolom judul dari draf SQLite
-                        lokasi = drafTersimpan.lokasi // Mengisi kembali kolom lokasi dari draf SQLite
-                    )
+            if (drafQueries != null) { // Hanya berpindah ke thread IO jika drafQueries tersedia
+                withContext(Dispatchers.IO) {
+                    drafQueries.hapusDraf() // Menghapus draf dari SQLite karena laporan sudah terkirim
                 }
             }
         }
@@ -87,8 +84,10 @@ class FormLaporanViewModel(
                 sumber.kirim(s.keLaporan()) // Mengirim laporan ke server API
                 PenyimpananLaporan.tambah(s.judul, s.lokasi) // Menambahkan laporan baru ke daftar Beranda
                 simpanDrafJob?.cancel() // Hentikan proses auto-save yang tertunda
-                withContext(Dispatchers.IO) {
-                    drafQueries?.hapusDraf() // Menghapus draf dari SQLite karena laporan sudah terkirim
+                if (drafQueries != null) { // Hanya berpindah ke Dispatchers.IO jika drafQueries tersedia
+                    withContext(Dispatchers.IO) {
+                        drafQueries.hapusDraf() // Menghapus draf dari SQLite karena laporan sudah terkirim
+                    }
                 }
                 FormLaporanUiState(pesan = "Laporan terkirim") // Reset form & tampilkan pesan sukses
             } catch (e: CancellationException) {
