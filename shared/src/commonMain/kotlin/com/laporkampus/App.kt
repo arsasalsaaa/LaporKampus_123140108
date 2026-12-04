@@ -3,18 +3,16 @@ package com.laporkampus
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
@@ -25,219 +23,219 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
+import com.laporkampus.ai.GeminiDto
+import com.laporkampus.ai.KonfigurasiAi
+import com.laporkampus.ai.PenyusunPrompt
+import com.laporkampus.ai.SKEMA_SARAN
+import com.laporkampus.data.LaporanApi
 import com.laporkampus.data.PenyimpananLaporan
+import com.laporkampus.data.SumberLaporanJaringan
+import com.laporkampus.data.SumberLaporanOffline
+import com.laporkampus.data.buatClient
 import com.laporkampus.db.DriverFactory
+import com.laporkampus.db.buatDatabase
+import com.laporkampus.di.dataModule // Mengimpor modul Koin lapisan data
+import com.laporkampus.di.uiModule // Mengimpor modul Koin lapisan ViewModel/UI
 import com.laporkampus.nav.RuteAsisten
 import com.laporkampus.nav.RuteBeranda
 import com.laporkampus.nav.RuteDetail
 import com.laporkampus.nav.RuteForm
 import com.laporkampus.nav.RuteProfil
+import com.laporkampus.platform.LayananNotifikasiPalsu
+import com.laporkampus.platform.PemberitahuPalsu
+import com.laporkampus.platform.PesanNotifikasi
+import com.laporkampus.platform.TombolFoto
+import com.laporkampus.ui.AsistenViewModel
 import com.laporkampus.ui.DaftarLaporan
 import com.laporkampus.ui.DetailViewModel
 import com.laporkampus.ui.FormLaporanScreen
+import com.laporkampus.ui.FormLaporanViewModel
+import com.laporkampus.ui.LayarAsisten
 import com.laporkampus.ui.LayarDetail
 import com.laporkampus.ui.MenuBawahRapi
 import com.laporkampus.ui.SapaanPelapor
-import com.laporkampus.ui.FormLaporanViewModel
-import com.laporkampus.data.LaporanApi // Mengimpor API client Ktor untuk komunikasi jaringan
-import com.laporkampus.data.SumberLaporanJaringan // Mengimpor sumber data jaringan yang mengimplementasikan Sumber<Laporan>
-import com.laporkampus.data.buatClient // Mengimpor fungsi pembuat HttpClient Ktor
-import androidx.compose.runtime.LaunchedEffect // Mengimpor LaunchedEffect untuk menjalankan operasi database saat App dibuka
-import androidx.compose.runtime.remember // Mengimpor remember untuk menyimpan instance database agar tidak dibuat berulang kali
-import com.laporkampus.db.buatDatabase // Mengimpor fungsi pembantu pembuat instance LaporKampusDatabase
-import com.laporkampus.data.SumberLaporanOffline // Mengimpor repositori offline-first SQLDelight
-import com.laporkampus.platform.PemberitahuPalsu // Mengimpor kelas PemberitahuPalsu untuk mencatat pesan notifikasi
-import com.laporkampus.platform.LayananNotifikasiPalsu // Mengimpor versi palsu layanan notifikasi kelompok
-import com.laporkampus.platform.PesanNotifikasi // Mengimpor model data PesanNotifikasi
-import com.laporkampus.platform.TombolFoto // Mengimpor komponen TombolFoto lintas platform
-import com.laporkampus.ai.PenyusunPrompt // Mengimpor objek PenyusunPrompt untuk menyusun prompt empat bagian
-import com.laporkampus.ai.KonfigurasiAi // Mengimpor objek KonfigurasiAi hasil generate dari local.properties
-import com.laporkampus.ai.GeminiDto // Mengimpor DTO permintaan dan respons Gemini API
-import com.laporkampus.ai.SKEMA_SARAN // Mengimpor konstanta skema JSON terstruktur untuk saran laporan
-import com.laporkampus.ai.SaranLaporan // Mengimpor model data SaranLaporan
-import kotlinx.serialization.encodeToString // Mengimpor fungsi ekstensi konversi objek ke string JSON
-import kotlinx.serialization.json.Json // Mengimpor parser JSON kotlinx.serialization
-import com.laporkampus.ai.AsistenPalsu // Mengimpor implementasi AsistenPalsu untuk pengujian awal layar Asisten
-import com.laporkampus.ui.AsistenViewModel // Mengimpor ViewModel pengelola 4 keadaan layar Asisten
-import com.laporkampus.ui.LayarAsisten // Mengimpor layar Asisten lengkap dengan KartuSaran
-import com.laporkampus.ai.AsistenGemini // Mengimpor implementasi AsistenGemini yang terhubung ke REST API Gemini
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
+import org.koin.compose.KoinApplication // Mengimpor wadah konteks Koin untuk Compose Multiplatform
+import org.koin.compose.viewmodel.koinViewModel // Mengimpor fungsi pengambilan ViewModel dari Koin
+import org.koin.core.parameter.parametersOf // Mengimpor pembungkus parameter tambahan untuk koinViewModel
 
 @Composable
 fun App(
     driverFactory: DriverFactory? = null // Parameter penyedia driver SQLite sesuai platform
-) = MaterialTheme {
-    val nav = rememberNavController() // Pengendali navigasi antar layar
-    // Mengecek apakah kunci API Gemini dari local.properties sudah berhasil dimuat tanpa mencetak isi kuncinya ke log
-    LaunchedEffect(Unit) {
-        val statusKunci = if (KonfigurasiAi.GEMINI_API_KEY.isNotBlank()) "TERMUAT (${KonfigurasiAi.GEMINI_API_KEY.length} karakter)" else "KOSONG"
-        println("KonfigurasiAi -> Status GEMINI_API_KEY: $statusKunci") // Mencetak status pemuatan kunci ke Logcat
-    }
-    val contohPermintaan = GeminiDto.PermintaanGemini(
-        contents = listOf(
-            GeminiDto.Konten(
-                parts = listOf(GeminiDto.BagianTeks("AC ruang E201 bocor")) // Contoh teks input
-            )
-        ),
-        generationConfig = GeminiDto.KonfigurasiGenerasi(responseSchema = SKEMA_SARAN) // Menyematkan skema terstruktur
-    )
-    val jsonPermintaan = Json.encodeToString(contohPermintaan) // Mengubah objek request menjadi string JSON
-    println("ModelAi -> JSON Request valid (${jsonPermintaan.length} karakter)") // Mencetak bukti keberhasilan ke Logcat
-    println("ModelAi -> Model aktif: ${GeminiDto.NAMA_MODEL}, JSON Request valid (${jsonPermintaan.length} karakter)") // Memverifikasi nama model dan JSON request di Logcat
-    val pemberitahu = remember { PemberitahuPalsu() } // Membuat satu instance PemberitahuPalsu selama aplikasi aktif
-    val layananNotifikasi = remember { LayananNotifikasiPalsu() } // Instance LayananNotifikasiPalsu untuk fitur kelompok
-    // Membangun instance database SQLDelight sekali selama App aktif
-    val database = remember(driverFactory) {
-        driverFactory?.let { buatDatabase(it) } // Membuat LaporKampusDatabase dari DriverFactory
-    }
+) = KoinApplication(application = {
+    modules(dataModule, uiModule) // Mendaftarkan dataModule dan uiModule ke dalam wadah Koin
+}) {
+    MaterialTheme {
+        val nav = rememberNavController() // Pengendali navigasi antar layar
 
-    // Membangun repositori offline-first dari instance database yang sama
-    val sumberOffline = remember(database) {
-        database?.let {
-            SumberLaporanOffline(
-                db = it, // Menggunakan instance LaporKampusDatabase
-                jaringan = SumberLaporanJaringan(LaporanApi(buatClient())) // Menyambungkan API jaringan
-            )
-        }
-    }
-
-    // Mengamati tabel SQLite lokal secara real-time & menyegarkan dari server saat aplikasi dibuka
-    LaunchedEffect(sumberOffline) {
-        val repo = sumberOffline ?: return@LaunchedEffect // Keluar jika driverFactory belum tersedia
-
-        // Menyegarkan cache lokal dari jaringan (jika offline/error jaringan, catch mencegah crash)
-        try {
-            repo.segarkan()
-        } catch (e: Exception) {
-            println("Mode offline aktif, menampilkan cache lokal: ${e.message}")
+        LaunchedEffect(Unit) {
+            val statusKunci = if (KonfigurasiAi.GEMINI_API_KEY.isNotBlank()) "TERMUAT (${KonfigurasiAi.GEMINI_API_KEY.length} karakter)" else "KOSONG"
+            println("KonfigurasiAi -> Status GEMINI_API_KEY: $statusKunci")
         }
 
-        // Memantau aliran data SQLite lokal dan meneruskannya ke state layar Beranda
-        repo.pantauSemua().collect { daftarDariSqlite ->
-            if (daftarDariSqlite.isNotEmpty()) {
-                PenyimpananLaporan.setDaftarAwal(daftarDariSqlite) // Memperbarui daftar Beranda dari SQLite lokal
+        val contohPermintaan = GeminiDto.PermintaanGemini(
+            contents = listOf(
+                GeminiDto.Konten(
+                    parts = listOf(GeminiDto.BagianTeks("AC ruang E201 bocor"))
+                )
+            ),
+            generationConfig = GeminiDto.KonfigurasiGenerasi(responseSchema = SKEMA_SARAN)
+        )
+        val jsonPermintaan = Json.encodeToString(contohPermintaan)
+        println("ModelAi -> JSON Request valid (${jsonPermintaan.length} karakter)")
+        println("ModelAi -> Model aktif: ${GeminiDto.NAMA_MODEL}, JSON Request valid (${jsonPermintaan.length} karakter)")
+
+        val pemberitahu = remember { PemberitahuPalsu() }
+        val layananNotifikasi = remember { LayananNotifikasiPalsu() }
+
+        // Membangun instance database SQLDelight sekali selama App aktif
+        val database = remember(driverFactory) {
+            driverFactory?.let { buatDatabase(it) }
+        }
+
+        // Membangun repositori offline-first dari instance database yang sama
+        val sumberOffline = remember(database) {
+            database?.let {
+                SumberLaporanOffline(
+                    db = it,
+                    jaringan = SumberLaporanJaringan(LaporanApi(buatClient()))
+                )
             }
         }
-    }
 
-    Scaffold(
-        bottomBar = { MenuBawahRapi(nav) } // Menu navigasi bawah
-    ) { innerPadding ->
-        NavHost(
-            navController = nav,
-            startDestination = RuteBeranda,
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding)
-        ) {
-            // Rute 1: Beranda (Daftar Laporan Kampus Real-Time dari PenyimpananLaporan)
-            composable<RuteBeranda> {
-                val daftarLaporan by PenyimpananLaporan.daftar.collectAsState()
+        // Mengamati tabel SQLite lokal secara real-time & menyegarkan dari server saat aplikasi dibuka
+        LaunchedEffect(sumberOffline) {
+            val repo = sumberOffline ?: return@LaunchedEffect
 
-                Column(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(horizontal = 16.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    SapaanPelapor(nama = "Arsa Salsabila")
+            try {
+                repo.segarkan()
+            } catch (e: Exception) {
+                println("Mode offline aktif, menampilkan cache lokal: ${e.message}")
+            }
 
-                    Button(
-                        onClick = { nav.navigate(RuteForm) },
-                        modifier = Modifier.padding(vertical = 8.dp)
+            repo.pantauSemua().collect { daftarDariSqlite ->
+                if (daftarDariSqlite.isNotEmpty()) {
+                    PenyimpananLaporan.setDaftarAwal(daftarDariSqlite)
+                }
+            }
+        }
+
+        Scaffold(
+            bottomBar = { MenuBawahRapi(nav) } // Menu navigasi bawah
+        ) { innerPadding ->
+            NavHost(
+                navController = nav,
+                startDestination = RuteBeranda,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding)
+            ) {
+                // Rute 1: Beranda
+                composable<RuteBeranda> {
+                    val daftarLaporan by PenyimpananLaporan.daftar.collectAsState()
+
+                    Column(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(horizontal = 16.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
                     ) {
-                        Text("Tambah Laporan Baru")
-                    }
+                        SapaanPelapor(nama = "Arsa Salsabila")
 
-                    // Tampilkan daftar laporan kampus (Otomatis ter-update saat laporan baru ditambah)
-                    DaftarLaporan(
-                        semua = daftarLaporan,
-                        onPilih = { laporan ->
-                            nav.navigate(RuteDetail(laporan.id))
+                        Button(
+                            onClick = { nav.navigate(RuteForm) },
+                            modifier = Modifier.padding(vertical = 8.dp)
+                        ) {
+                            Text("Tambah Laporan Baru")
                         }
-                    )
-                }
-            }
 
-            // Rute 2: Asisten AI (Mengganti satu baris dari AsistenPalsu() menjadi AsistenGemini())
-            composable<RuteAsisten> {
-                val vm = viewModel { AsistenViewModel(asisten = AsistenGemini()) } // Satu baris yang diganti dari AsistenPalsu() ke AsistenGemini()
-                LayarAsisten(
-                    vm = vm, // Meneruskan ViewModel ke layar Asisten
-                    kembali = { nav.popBackStack() } // Aksi tombol kembali ke layar sebelumnya
-                )
-            }
-
-            // Rute 3: Profil
-            composable<RuteProfil> {
-                Column(modifier = Modifier.padding(16.dp)) { // Wadah kolom utama layar Profil
-                    TextButton(onClick = { nav.popBackStack() }) { // Tombol untuk kembali ke layar sebelumnya
-                        Text("← Kembali")
-                    }
-                    Text("Profil Pelapor", fontSize = 20.sp, fontWeight = FontWeight.Bold)
-                    Text("Nama: Arsa Salsabila")
-                    Text("NIM: 123140108")
-                    Text("Role: Mahasiswa")
-                }
-            }
-
-            // Rute 4: Detail Laporan (Membaca data laporan dari PenyimpananLaporan)
-            composable<RuteDetail> { entry ->
-                val rute: RuteDetail = entry.toRoute()
-                val vm = viewModel(key = "detail_${rute.id}") { DetailViewModel(rute.id) }
-                val state by vm.uiState.collectAsState()
-
-                LayarDetail(
-                    state = state,
-                    kembali = { nav.popBackStack() },
-                    onUbahStatus = vm::ubahStatus
-                )
-            }
-
-            // Rute 5: Form Tambah Laporan Baru
-            composable<RuteForm> {
-                val vm = viewModel {
-                    FormLaporanViewModel(
-                        sumber = SumberLaporanJaringan(LaporanApi(buatClient())), // Sumber jaringan untuk kirim laporan
-                        drafQueries = database?.drafQueries // Menyuntikkan DrafQueries untuk auto-save form ke SQLite
-                    )
-                }
-                Column(modifier = Modifier.fillMaxSize()) {
-                    TextButton(
-                        onClick = { nav.popBackStack() },
-                        modifier = Modifier.padding(start = 8.dp, top = 4.dp)
-                    ) {
-                        Text("← Kembali")
-                    }
-                    // Menampilkan tombol ambil foto bukti di layar Form Laporan
-                    Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) {
-                        TombolFoto(
-                            onFotoDiambil = { infoFoto -> // Menerima keterangan foto saat berhasil dipotret
-                                println("TombolFoto -> $infoFoto") // Mencetak info foto ke Logcat
+                        DaftarLaporan(
+                            semua = daftarLaporan,
+                            onPilih = { laporan ->
+                                nav.navigate(RuteDetail(laporan.id))
                             }
                         )
                     }
-                    FormLaporanScreen(
-                        vm = vm,
-                        selesai = {
-                            val promptTersusun = PenyusunPrompt.susunPrompt( // Menyusun prompt empat bagian dari judul laporan
-                                deskripsiMentah = vm.uiState.value.judul // Mengambil teks judul laporan yang diketik pengguna
-                            )
-                            println("PenyusunPrompt ->\n$promptTersusun") // Mencetak hasil prompt ke Logcat untuk verifikasi
+                }
 
-                            pemberitahu.kirim(
-                                judul = "Laporan Terkirim",
-                                pesan = "Laporan baru berhasil ditambahkan ke daftar"
-                            )
-                            layananNotifikasi.tampilkan(
-                                PesanNotifikasi(
-                                    id = layananNotifikasi.riwayatTampil.size + 1,
-                                    judul = "Status Laporan Kampus",
-                                    isi = "Laporan berhasil dicatat oleh sistem"
-                                )
-                            )
-                            nav.popBackStack()
-                        }
+                // Rute 2: Asisten AI (ViewModel disuntikkan otomatis oleh Koin)
+                composable<RuteAsisten> {
+                    val vm: AsistenViewModel = koinViewModel() // Mengambil AsistenViewModel dari Koin
+                    LayarAsisten(
+                        vm = vm,
+                        kembali = { nav.popBackStack() }
                     )
+                }
+
+                // Rute 3: Profil
+                composable<RuteProfil> {
+                    Column(modifier = Modifier.padding(16.dp)) {
+                        TextButton(onClick = { nav.popBackStack() }) {
+                            Text("← Kembali")
+                        }
+                        Text("Profil Pelapor", fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                        Text("Nama: Arsa Salsabila")
+                        Text("NIM: 123140108")
+                        Text("Role: Mahasiswa")
+                    }
+                }
+
+                // Rute 4: Detail Laporan
+                composable<RuteDetail> { entry ->
+                    val rute: RuteDetail = entry.toRoute()
+                    val vm = viewModel(key = "detail_${rute.id}") { DetailViewModel(rute.id) }
+                    val state by vm.uiState.collectAsState()
+
+                    LayarDetail(
+                        state = state,
+                        kembali = { nav.popBackStack() },
+                        onUbahStatus = vm::ubahStatus
+                    )
+                }
+
+                // Rute 5: Form Tambah Laporan Baru (ViewModel disuntikkan otomatis oleh Koin)
+                composable<RuteForm> {
+                    val vm: FormLaporanViewModel = koinViewModel(
+                        parameters = { parametersOf(database?.drafQueries) } // Meneruskan drafQueries ke modul Koin
+                    )
+                    Column(modifier = Modifier.fillMaxSize()) {
+                        TextButton(
+                            onClick = { nav.popBackStack() },
+                            modifier = Modifier.padding(start = 8.dp, top = 4.dp)
+                        ) {
+                            Text("← Kembali")
+                        }
+                        Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) {
+                            TombolFoto(
+                                onFotoDiambil = { infoFoto ->
+                                    println("TombolFoto -> $infoFoto")
+                                }
+                            )
+                        }
+                        FormLaporanScreen(
+                            vm = vm,
+                            selesai = {
+                                val promptTersusun = PenyusunPrompt.susunPrompt(
+                                    deskripsiMentah = vm.uiState.value.judul
+                                )
+                                println("PenyusunPrompt ->\n$promptTersusun")
+
+                                pemberitahu.kirim(
+                                    judul = "Laporan Terkirim",
+                                    pesan = "Laporan baru berhasil ditambahkan ke daftar"
+                                )
+                                layananNotifikasi.tampilkan(
+                                    PesanNotifikasi(
+                                        id = layananNotifikasi.riwayatTampil.size + 1,
+                                        judul = "Status Laporan Kampus",
+                                        isi = "Laporan berhasil dicatat oleh sistem"
+                                    )
+                                )
+                                nav.popBackStack()
+                            }
+                        )
+                    }
                 }
             }
         }
