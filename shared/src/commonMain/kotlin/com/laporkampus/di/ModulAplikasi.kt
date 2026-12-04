@@ -12,6 +12,7 @@ import com.laporkampus.ui.AsistenViewModel // Mengimpor ViewModel fitur Asisten 
 import com.laporkampus.ui.FormLaporanViewModel // Mengimpor ViewModel fitur Form Laporan
 import org.koin.core.module.dsl.viewModel // Mengimpor DSL pendaftaran ViewModel pada Koin
 import org.koin.dsl.module // Mengimpor fungsi pembangun modul Koin
+import com.laporkampus.ui.DetailViewModel
 
 // Modul Koin untuk lapisan data dan layanan eksternal (dibuat satu kali sebagai singleton)
 val dataModule = module {
@@ -20,9 +21,11 @@ val dataModule = module {
 }
 
 // Modul Koin untuk lapisan antarmuka (ViewModel disuntikkan otomatis melalui Koin)
+
 val uiModule = module {
     viewModel { (drafQueries: DrafQueries?) ->
-        FormLaporanViewModel(sumber = get(), drafQueries = drafQueries) // Menyuntikkan Sumber<Laporan> otomatis via get()
+        FormLaporanViewModel(sumber = get(), drafQueries = drafQueries)
     }
-    viewModel { AsistenViewModel(get()) } // Menyuntikkan AsistenAi otomatis via get() ke AsistenViewModel
+    viewModel { AsistenViewModel(get()) }
+    viewModel { (id: Int) -> DetailViewModel(id) } // <-- TAMBAHKAN BARIS INI
 }

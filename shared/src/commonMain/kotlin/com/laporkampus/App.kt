@@ -59,6 +59,7 @@ import kotlinx.serialization.json.Json
 import org.koin.compose.KoinApplication // Mengimpor wadah konteks Koin untuk Compose Multiplatform
 import org.koin.compose.viewmodel.koinViewModel // Mengimpor fungsi pengambilan ViewModel dari Koin
 import org.koin.core.parameter.parametersOf // Mengimpor pembungkus parameter tambahan untuk koinViewModel
+import androidx.lifecycle.viewmodel.compose.viewModel
 
 @Composable
 fun App(
@@ -181,10 +182,13 @@ fun App(
                     }
                 }
 
-                // Rute 4: Detail Laporan
+                // Rute 4: Detail Laporan (Membaca data laporan dari PenyimpananLaporan)
                 composable<RuteDetail> { entry ->
                     val rute: RuteDetail = entry.toRoute()
-                    val vm = viewModel(key = "detail_${rute.id}") { DetailViewModel(rute.id) }
+                    val vm: DetailViewModel = koinViewModel(
+                        key = "detail_${rute.id}",
+                        parameters = { parametersOf(rute.id) }
+                    )
                     val state by vm.uiState.collectAsState()
 
                     LayarDetail(
